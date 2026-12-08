@@ -5,6 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
 <title>Asset Details</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAABGdBTUEAALGPC/xhBQAAAAlwSFlzAAAOwgAADsIBFShKgAAAAQlJREFUOE9jYKAWENXz9RDW910uoue7nwi8XkTPOwJFs4i+738ycAHYALCJmJIoWDu45L97w7L/LtUL/0tbRsDEr0MN8LkPEjhy+tJ/bODZt///6y7//1916f//9M13/4dM2wsxQM/nPooBj56+/G/omYxhO8hm3+6N/7N2PAa7JG/fy/+y9nHEG2BXOA1ss6JzMpguP/Pzv7hpMPEGgBRHzT8O9kLtpX//rXImkOYFGAbJgdTAxahuwOUbd9EjAAOA1OA0AB3n1E74v3zjHgxxggZYBmT+//HjJ4rNIMPwGOC7H0OSGAw3QN+3AEOSODwdbADUkHYRPZ/3WBRhYGF93+8gzfLy9hwAZR6sduNTUH8AAAAASUVORK5CYII=">
 <style>
 :root{color-scheme:light; font-family:"Segoe UI",system-ui,sans-serif;background:#edf3fa;color:#162a42}
 body{margin:0;padding:clamp(16px,5vw,48px)}
@@ -13,14 +14,28 @@ header{padding:24px;background:#173a62;color:white}
 h1{margin:0;font-size:1.55rem}
 dl{margin:0;padding:8px 24px}
 dl div{padding:14px 0;border-bottom:1px solid #e2eaf2}
+header img{display:block;max-width:145px;max-height:54px;margin-bottom:10px}header img[hidden],header div[hidden]{display:none}header div{margin:5px 0;color:#dceaf8}dd{white-space:pre-line}
 dt{font-size:.85rem;color:#49637f}
 dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
 p{padding:0 24px;color:#49637f}
 </style>
-<main><header><h1>Asset Details</h1></header><dl id="details"></dl><p id="status"></p></main>
+<main><header><img id="logo" alt="Company logo" hidden><div id="company" hidden></div><h1>Asset Details</h1><div id="identity" hidden></div></header><dl id="details"></dl><p id="status"></p></main>
 <script>
-const fields = [['tag','Asset Tag'],['pc','Computer Name'],['model','Model'],['ram','RAM'],['storage','Storage']];
+const fields = [['status','Status'],['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['windows','Windows User'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details'],['sync','Last Sync']];
 const source = new URLSearchParams(location.hash.slice(1));
+const logo = source.get('logo');
+if (logo && logo.length <= 25000 && /^[A-Za-z0-9+/]+={0,2}$/.test(logo)) {
+  const image = document.getElementById('logo');
+  image.src = 'data:image/png;base64,' + logo;
+  image.hidden = false;
+  image.onerror = () => { image.hidden = true; };
+}
+const company = document.getElementById('company');
+company.textContent = source.get('company')?.slice(0,160) ?? '';
+company.hidden = !company.textContent;
+const identity = document.getElementById('identity');
+identity.textContent = [source.get('subtitle'), source.get('site')].filter(Boolean).join(' · ').slice(0,250);
+identity.hidden = !identity.textContent;
 const details = document.getElementById('details');
 for (const [key, label] of fields) {
   const value = source.get(key)?.trim();
@@ -29,7 +44,7 @@ for (const [key, label] of fields) {
   const title = document.createElement('dt');
   const text = document.createElement('dd');
   title.textContent = label;
-  text.textContent = value.slice(0, 160);
+  text.textContent = value.slice(0, 5000);
   row.append(title, text);
   details.append(row);
 }

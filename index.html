@@ -23,8 +23,40 @@ p{padding:0 24px;color:#49637f}
 <script>
 const fields = [['status','Status'],['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['windows','Windows User'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details'],['sync','Last Sync']];
 const source = new URLSearchParams(location.hash.slice(1));
+async function showAsset() {
+const id = source.get('a');
+if (id) {
+  const status = document.getElementById('status');
+  status.textContent = 'Loading asset details…';
+  try {
+    if (!/^[A-Za-z0-9_-]{22}$/.test(id)) throw new Error('Invalid asset link');
+    const raw = atob(id.replace(/-/g, '+').replace(/_/g, '/') + '==');
+    const bytes = Array.from(raw, c => c.charCodeAt(0).toString(16).padStart(2, '0'));
+    const uuid = [
+      bytes.slice(0,4).reverse(), bytes.slice(4,6).reverse(), bytes.slice(6,8).reverse(),
+      bytes.slice(8,10), bytes.slice(10)
+    ].map(group => group.join('')).join('-');
+    const response = await fetch('https://lnuxhsokldxvbexvywms.supabase.co/rest/v1/rpc/itam_public_asset_label', {
+      method: 'POST',
+      headers: { apikey: 'sb_publishable_LMU5h-TpKW54rys6-4vm2A_l1wR_rnW', 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_asset_id: uuid }),
+      referrerPolicy: 'no-referrer'
+    });
+    if (!response.ok) throw new Error('Asset details unavailable');
+    const record = await response.json();
+    if (!record) {
+      status.textContent = 'No active inventory record matches this label.';
+      return;
+    }
+    for (const [key, value] of Object.entries(record))
+      if (typeof value === 'string') source.set(key, value);
+  } catch {
+    status.textContent = 'Unable to load this asset. Check the link and your connection.';
+    return;
+  }
+}
 const logo = source.get('logo');
-if (logo && logo.length <= 25000 && /^[A-Za-z0-9+/]+={0,2}$/.test(logo)) {
+if (logo && logo.length <= 2000000 && /^[A-Za-z0-9+/]+={0,2}$/.test(logo)) {
   const image = document.getElementById('logo');
   image.src = 'data:image/png;base64,' + logo;
   image.hidden = false;
@@ -49,7 +81,9 @@ for (const [key, label] of fields) {
   details.append(row);
 }
 document.getElementById('status').textContent = details.childElementCount
-  ? 'Details from the asset label.'
+  ? id ? 'Live inventory details.' : 'Details from the asset label.'
   : 'Open the asset link from IT Support Utility to view this device.';
+}
+showAsset();
 </script>
 </html>

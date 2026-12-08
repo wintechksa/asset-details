@@ -21,7 +21,7 @@ p{padding:0 24px;color:#49637f}
 </style>
 <main><header><img id="logo" alt="Company logo" hidden><div id="company" hidden></div><h1>Asset Details</h1><div id="identity" hidden></div></header><dl id="details"></dl><p id="status"></p></main>
 <script>
-const fields = [['status','Status'],['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['windows','Windows User'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details'],['sync','Last Sync']];
+const fields = [['status','Status'],['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details'],['sync','Last Sync']];
 const source = new URLSearchParams(location.hash.slice(1));
 async function showAsset() {
 const id = source.get('a');

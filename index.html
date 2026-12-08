@@ -85,5 +85,6 @@ document.getElementById('status').textContent = details.childElementCount
   : 'Open the asset link from IT Support Utility to view this device.';
 }
 showAsset();
+window.addEventListener('hashchange', () => location.reload());
 </script>
 </html>

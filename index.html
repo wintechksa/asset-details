@@ -10,18 +10,18 @@
 :root{color-scheme:light; font-family:"Segoe UI",system-ui,sans-serif;background:#edf3fa;color:#162a42}
 body{margin:0;padding:clamp(16px,5vw,48px)}
 main{max-width:560px;margin:auto;background:white;border:1px solid #ccdced;border-radius:14px;overflow:hidden}
-header{padding:24px;background:#173a62;color:white}
+header{padding:17px 20px;background:#173a62;color:white;text-align:center}
 h1{margin:0;font-size:1.55rem}
-dl{margin:0;padding:8px 24px}
-dl div{padding:14px 0;border-bottom:1px solid #e2eaf2}
-header img{display:block;max-width:145px;max-height:54px;margin-bottom:10px}header img[hidden],header div[hidden]{display:none}header div{margin:5px 0;color:#dceaf8}dd{white-space:pre-line}
+dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:16px;margin:0;padding:4px 18px}
+dl div{min-width:0;padding:7px 0;border-bottom:1px solid #e2eaf2}dl .wide{grid-column:1/-1}dd ol{margin:0;padding-left:1.5em}dd li+li{margin-top:3px}
+header img{display:block;max-width:145px;max-height:54px;margin:0 auto 6px}header img[hidden],header div[hidden]{display:none}header div{margin:5px 0;color:#dceaf8}dd{white-space:pre-line}
 dt{font-size:.85rem;color:#49637f}
 dd{margin:4px 0 0;font-weight:600;overflow-wrap:anywhere}
-p{padding:0 24px;color:#49637f}
+p{margin:8px 0;padding:0 18px;color:#49637f}p:empty{display:none}footer{padding:12px 18px;text-align:center;color:#49637f;font-size:.85rem}footer a{color:#173a62;overflow-wrap:anywhere}
 </style>
-<main><header><img id="logo" alt="Company logo" hidden><div id="company" hidden></div><h1>Asset Details</h1><div id="identity" hidden></div></header><dl id="details"></dl><p id="status"></p></main>
+<main><header><img id="logo" alt="Company logo" hidden><div id="company" hidden></div><h1>Asset Details</h1></header><dl id="details"></dl><p id="status" role="status"></p><footer>Maynard Perey · <a href="mailto:pereymnrd@gmail.com">pereymnrd@gmail.com</a></footer></main>
 <script>
-const fields = [['status','Status'],['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details'],['sync','Last Sync']];
+const fields = [['tag','Asset Tag'],['assigned','Assigned User'],['pc','Computer Name'],['location','Location'],['department','Department'],['serial','Serial No.'],['manufacturer','Manufacturer'],['model','Model'],['ram','RAM'],['processor','Processor'],['storage','Storage'],['monitors','Monitor Details']];
 const source = new URLSearchParams(location.hash.slice(1));
 async function showAsset() {
 const id = source.get('a');
@@ -65,9 +65,6 @@ if (logo && logo.length <= 2000000 && /^[A-Za-z0-9+/]+={0,2}$/.test(logo)) {
 const company = document.getElementById('company');
 company.textContent = source.get('company')?.slice(0,160) ?? '';
 company.hidden = !company.textContent;
-const identity = document.getElementById('identity');
-identity.textContent = [source.get('subtitle'), source.get('site')].filter(Boolean).join(' · ').slice(0,250);
-identity.hidden = !identity.textContent;
 const details = document.getElementById('details');
 for (const [key, label] of fields) {
   const value = source.get(key)?.trim();
@@ -76,12 +73,22 @@ for (const [key, label] of fields) {
   const title = document.createElement('dt');
   const text = document.createElement('dd');
   title.textContent = label;
-  text.textContent = value.slice(0, 5000);
+  if (['processor', 'storage', 'monitors'].includes(key)) row.classList.add('wide');
+  const detail = value.slice(0, 5000);
+  if (key === 'storage') {
+    const list = document.createElement('ol');
+    for (const disk of detail.split(/[;\r\n]+/).map(item => item.trim()).filter(Boolean)) {
+      const entry = document.createElement('li');
+      entry.textContent = disk;
+      list.append(entry);
+    }
+    if (list.childElementCount) text.append(list);
+  } else text.textContent = detail;
   row.append(title, text);
   details.append(row);
 }
 document.getElementById('status').textContent = details.childElementCount
-  ? id ? 'Live inventory details.' : 'Details from the asset label.'
+  ? ''
   : 'Open the asset link from IT Support Utility to view this device.';
 }
 showAsset();
